@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  mysql-source:
+    image: mysql:8.0
+    container_name: mysql-source
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./source/conf.d:/etc/mysql/conf.d
+      - ./source/init:/docker-entrypoint-initdb.d
+      - mysql_source_data:/var/lib/mysql
+    networks:
+      - mysqlnet
+
+  mysql-replica:
+    image: mysql:8.0
+    container_name: mysql-replica
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+    ports:
+      - "3308:3306"
+    volumes:
+      - ./replica/conf.d:/etc/mysql/conf.d
+      - mysql_replica_data:/var/lib/mysql
+    depends_on:
+      - mysql-source
+    networks:
+      - mysqlnet
+
+volumes:
+  mysql_source_data:
+  mysql_replica_data:
+
+networks:
+  mysqlnet:
